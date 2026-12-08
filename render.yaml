@@ -1,9 +1,10 @@
 services:
   - type: web
     name: music-player
-    env: docker
+    runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /health.php
     envVars:
       - key: DB_SERVER
