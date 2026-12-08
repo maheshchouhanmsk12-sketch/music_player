@@ -279,7 +279,7 @@ if ($connected) {
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" value="1" id="drop_existing" name="drop_existing">
                             <label class="form-check-label" for="drop_existing">
-                                Fresh Reset: Drop existing <code>music_list</code> table before importing <code>mp_db.sql</code>
+                                Fresh Reset: Drop existing <code>users</code> &amp; <code>music_list</code> tables before importing <code>mp_db.sql</code>
                             </label>
                         </div>
                         <button type="submit" class="btn btn-primary rounded-0" <?= (!$connected || !$sqlExists) ? 'disabled' : '' ?>>

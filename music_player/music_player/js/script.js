@@ -40,6 +40,33 @@ $(function() {
     setTimeout(() => {
         end_loader()
     }, 500)
+    // Preload first track info into the player panel without auto-playing
+    var $firstItem = $('#music-list .item').first();
+    if ($firstItem.length > 0) {
+        var firstId = $firstItem.attr('data-id');
+        $.ajax({
+            url: './get_data.php',
+            method: 'POST',
+            data: { id: firstId },
+            dataType: 'json',
+            success: function(resp) {
+                if (resp && resp.status === 'success' && resp.data) {
+                    currentPlayID = resp.data.id;
+                    $('#display-img').attr('src', resp.data.image_path || './images/music-logo.jpg');
+                    $('#inplay-title').text(resp.data.title || '---');
+                    $('#inplay-description').text(resp.data.description || '---');
+                    if (resp.data.audio_path) {
+                        audio.setAttribute('src', resp.data.audio_path);
+                        audio.onloadedmetadata = function() {
+                            if (isFinite(audio.duration) && audio.duration > 0) {
+                                $('#inplay-duration').text(String(Math.floor(audio.duration / 60)).padStart(2, '0') + ":" + String(Math.floor(audio.duration % 60)).padStart(2, '0'));
+                            }
+                        };
+                    }
+                }
+            }
+        });
+    }
     $('#music-form, #update-music-form').submit(function(e) {
         e.preventDefault()
         var _this = $(this)
@@ -196,10 +223,31 @@ $(function() {
                 $(this).attr('data-value', 'play')
                 $('#play-btn').html('<i class="fa fa-play"></i>')
                 audio.pause();
+                if (currentPlayID) {
+                    $('#music-list .item[data-id="' + currentPlayID + '"] .play')
+                        .attr('data-type', 'pause')
+                        .removeClass('btn-outline-success')
+                        .addClass('btn-outline-secondary');
+                }
             } else {
                 $(this).attr('data-value', 'pause')
                 $('#play-btn').html('<i class="fa fa-pause"></i>')
                 audio.play();
+                if (currentPlayID) {
+                    $('.play').attr('data-type', 'pause').removeClass('btn-outline-success').addClass('btn-outline-secondary');
+                    $('#music-list .item[data-id="' + currentPlayID + '"] .play')
+                        .attr('data-type', 'play')
+                        .removeClass('btn-outline-secondary')
+                        .addClass('btn-outline-success');
+                }
+                if (slider) clearInterval(slider);
+                slider = setInterval(() => {
+                    if (isFinite(audio.duration) && audio.duration > 0) {
+                        var current_slide = (audio.currentTime / audio.duration) * 100;
+                        $('#playBackSlider').val(current_slide);
+                        $('#currentTime').text(String(Math.floor(audio.currentTime / 60)).padStart(2, '0') + ":" + String(Math.floor(audio.currentTime % 60)).padStart(2, '0'));
+                    }
+                }, 500);
             }
         }
     })

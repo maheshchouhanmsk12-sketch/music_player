@@ -102,6 +102,7 @@ if (!isset($resp['status'])) {
     if ($save) {
         $mid = ($id !== '') ? (int) $id : (int) $conn->insert_id;
         $resp['status'] = 'success';
+        $resp['id'] = $mid;
         $resp['msg'] = 'Audio Data successfully saved';
 
         if (!empty($_FILES['img']['tmp_name'])) {

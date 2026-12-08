@@ -47,10 +47,9 @@ if (empty($_SESSION['user_id'])) {
                  <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
                     <div class="card rounded-0 shadow">
                         <div class="card-header py-1 text-dark">
-                            <div class="d-flex w-100">
-                                <h5 class="card-title col-auto flex-grow-1 flex-shrink-1">Music List</h5>
+                            <div class="d-flex w-100 align-items-center">
+                                <h5 class="card-title col-auto flex-grow-1 flex-shrink-1 mb-0">Music List</h5>
                                 <div class="col-auto">
-                                    <a href="./db_setup.php" class="btn btn-outline-secondary rounded-0 btn-sm me-1" title="Database Setup"><i class="fa fa-database"></i> DB Setup</a>
                                     <button class="btn btn-primary rounded-0 btn-sm" data-bs-toggle="modal" data-bs-target="#music_modal" type="button"><i class="fa fa-plus"></i> Add</button>
                                 </div>
                             </div>

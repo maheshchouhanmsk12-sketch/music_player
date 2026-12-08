@@ -99,3 +99,11 @@ img#display-img {
     object-fit: scale-down;
     object-position: center center;
 }
+
+#range-holder {
+    flex: 1 1 auto;
+}
+
+#playBackSlider {
+    width: 100%;
+}
