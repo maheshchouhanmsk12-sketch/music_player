@@ -7,6 +7,7 @@ A web-based Music Player application built with PHP 8.2, MySQLi, jQuery, Bootstr
 ## Live URLs & Endpoints
 
 - **Live App URL:** https://music-player-0664.onrender.com/index.php
+- **Admin Login Page:** https://music-player-0664.onrender.com/admin/login.php
 - **1-Click Aiven DB Setup:** https://music-player-0664.onrender.com/db_setup.php
 - **Health Check API:** https://music-player-0664.onrender.com/health.php
 
@@ -21,7 +22,7 @@ From project documentation (`music_player/music_player/readme.txt`):
 | **Username / Admin ID** | `admin` |
 | **Password** | `admin123` |
 
-> **Note:** This Music Player app opens directly on `index.php` (Add / Edit / Play / Delete tracks) without a separate login gate, and `database/mp_db.sql` contains the `music_list` table.
+> **Note:** Visiting `/` or `/index.php` redirects unauthenticated users directly to `/admin/login.php`. After signing in with the credentials above, you are redirected to the Music Player (`/index.php`). Both `users` and `music_list` tables are automatically created and seeded if missing.
 
 ---
 

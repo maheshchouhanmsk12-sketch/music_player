@@ -1,6 +1,14 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once('db_connect.php');
 header('Content-Type: application/json');
+
+if (empty($_SESSION['user_id'])) {
+    echo json_encode(['status' => 'failed', 'error' => 'Unauthorized. Please log in.']);
+    exit;
+}
 
 $resp = ['status' => 'failed', 'error' => 'Invalid request'];
 

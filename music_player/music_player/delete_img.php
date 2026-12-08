@@ -1,5 +1,13 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once('db_connect.php');
+
+if (empty($_SESSION['user_id'])) {
+    echo '<script>alert("Please log in first."); location.replace("./admin/login.php")</script>';
+    exit;
+}
 
 if (!($conn instanceof mysqli) || !db_table_exists($conn, 'music_list')) {
     echo '<script>alert("Database is not ready."); location.replace("./index.php")</script>';

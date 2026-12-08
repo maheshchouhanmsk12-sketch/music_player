@@ -104,7 +104,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
             if (@$conn->query('DROP TABLE IF EXISTS `music_list`')) {
                 $importLogs[] = 'Dropped existing `music_list` table.';
             } else {
-                $errors[] = 'DROP TABLE failed: ' . $conn->error;
+                $errors[] = 'DROP TABLE `music_list` failed: ' . $conn->error;
+            }
+            if (@$conn->query('DROP TABLE IF EXISTS `users`')) {
+                $importLogs[] = 'Dropped existing `users` table.';
+            } else {
+                $errors[] = 'DROP TABLE `users` failed: ' . $conn->error;
             }
         }
 
@@ -151,6 +156,7 @@ $cfg = $db->getConfigSummary();
 $sslCipher = 'N/A';
 $tables = [];
 $trackRows = [];
+$adminUsers = [];
 
 if ($connected) {
     $sslRes = @$conn->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
@@ -174,6 +180,15 @@ if ($connected) {
             }
         }
     }
+
+    if (in_array('users', $tables, true)) {
+        $uRes = @$conn->query('SELECT id, username, fullname, date_created FROM `users` ORDER BY id ASC');
+        if ($uRes && $uRes instanceof mysqli_result) {
+            while ($u = $uRes->fetch_assoc()) {
+                $adminUsers[] = $u;
+            }
+        }
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -182,6 +197,7 @@ if ($connected) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>1-Click Aiven DB Setup | Music Player</title>
+    <link rel="icon" href="./images/logo1.jpg">
     <link rel="stylesheet" href="./font-awesome/css/all.min.css">
     <link rel="stylesheet" href="./css/bootstrap.min.css">
 </head>
@@ -192,7 +208,10 @@ if ($connected) {
             <div class="card bg-secondary bg-opacity-10 border-secondary rounded-0 shadow">
                 <div class="card-header border-secondary d-flex justify-content-between align-items-center">
                     <h4 class="mb-0"><i class="fa fa-database text-info me-2"></i> Aiven MySQL 1-Click Database Installer</h4>
-                    <a href="./index.php" class="btn btn-sm btn-outline-light rounded-0"><i class="fa fa-music me-1"></i> Music Player</a>
+                    <div>
+                        <a href="./admin/login.php" class="btn btn-sm btn-outline-info rounded-0 me-1"><i class="fa fa-lock me-1"></i> Login</a>
+                        <a href="./index.php" class="btn btn-sm btn-outline-light rounded-0"><i class="fa fa-music me-1"></i> Music Player</a>
+                    </div>
                 </div>
                 <div class="card-body">
                     <?php if ($actionResult): ?>
@@ -283,6 +302,16 @@ if ($connected) {
                         <?php endif; ?>
                     </p>
 
+                    <?php if (!empty($adminUsers)): ?>
+                        <div class="alert alert-info rounded-0 py-2 mb-3 small">
+                            <i class="fa fa-user-shield me-1"></i> <strong>Admin User Verified:</strong>
+                            <?php foreach ($adminUsers as $au): ?>
+                                <code><?= htmlspecialchars((string) $au['username'], ENT_QUOTES, 'UTF-8') ?></code> (<?= htmlspecialchars((string) $au['fullname'], ENT_QUOTES, 'UTF-8') ?>)
+                            <?php endforeach; ?>
+                            — Default password: <code>admin123</code>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if (!empty($trackRows)): ?>
                         <div class="table-responsive mb-3">
                             <table class="table table-dark table-striped table-bordered table-sm mb-0">
@@ -307,8 +336,11 @@ if ($connected) {
                             </table>
                         </div>
                         <div class="alert alert-success rounded-0 d-flex justify-content-between align-items-center mb-0">
-                            <span><i class="fa fa-check-circle me-1"></i> Database verified with <?= count($trackRows) ?> track(s) ready!</span>
-                            <a href="./index.php" class="btn btn-success btn-sm rounded-0"><i class="fa fa-play me-1"></i> Open Music Player</a>
+                            <span><i class="fa fa-check-circle me-1"></i> Database verified with <?= count($trackRows) ?> track(s) &amp; <?= count($adminUsers) ?> admin user(s) ready!</span>
+                            <div>
+                                <a href="./admin/login.php" class="btn btn-primary btn-sm rounded-0 me-1"><i class="fa fa-sign-in-alt me-1"></i> Go to Login</a>
+                                <a href="./index.php" class="btn btn-success btn-sm rounded-0"><i class="fa fa-play me-1"></i> Open Music Player</a>
+                            </div>
                         </div>
                     <?php else: ?>
                         <div class="alert alert-secondary rounded-0 mb-0">

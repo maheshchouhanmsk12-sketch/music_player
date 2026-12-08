@@ -3,14 +3,23 @@ require_once('db_connect.php');
 header('Content-Type: application/json');
 
 $connected = ($conn instanceof mysqli && !$conn->connect_errno);
-$tableExists = $connected ? db_table_exists($conn, 'music_list') : false;
+$musicTableExists = $connected ? db_table_exists($conn, 'music_list') : false;
+$usersTableExists = $connected ? db_table_exists($conn, 'users') : false;
 $trackCount = 0;
+$adminUserExists = false;
 
-if ($connected && $tableExists) {
+if ($connected && $musicTableExists) {
     $res = @$conn->query('SELECT COUNT(*) AS total FROM `music_list`');
     if ($res && $res instanceof mysqli_result) {
         $row = $res->fetch_assoc();
         $trackCount = (int) ($row['total'] ?? 0);
+    }
+}
+
+if ($connected && $usersTableExists) {
+    $uRes = @$conn->query("SELECT id FROM `users` WHERE `username` = 'admin' LIMIT 1");
+    if ($uRes && $uRes instanceof mysqli_result && $uRes->num_rows > 0) {
+        $adminUserExists = true;
     }
 }
 
@@ -29,8 +38,10 @@ echo json_encode([
         'ssl_enabled' => $cfg['ssl'],
     ],
     'tables' => [
-        'music_list' => $tableExists,
+        'music_list' => $musicTableExists,
+        'users' => $usersTableExists,
     ],
+    'admin_user_exists' => $adminUserExists,
     'track_count' => $trackCount,
 ], JSON_PRETTY_PRINT);
 

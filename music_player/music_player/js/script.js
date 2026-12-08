@@ -154,17 +154,23 @@ $(function() {
                         $('#play-btn').attr('data-value', 'pause')
                         $('#play-btn').html('<i class="fa fa-pause"></i>').focus()
                         $('#inplay-duration').text("--:--")
-                        setTimeout(() => {
-                            var duration = String(Math.floor(audio.duration / 60)).padStart(2, '0') + ":" + String(Math.floor(60 * Math.abs((audio.duration / 60) - Math.floor(audio.duration / 60)))).padStart(2, '0')
-                            $('#inplay-duration').text(duration)
-                        }, 500)
+                        var updateDuration = function() {
+                            if (isFinite(audio.duration) && audio.duration > 0) {
+                                var mins = String(Math.floor(audio.duration / 60)).padStart(2, '0');
+                                var secs = String(Math.floor(audio.duration % 60)).padStart(2, '0');
+                                $('#inplay-duration').text(mins + ":" + secs);
+                            }
+                        };
+                        audio.onloadedmetadata = updateDuration;
+                        setTimeout(updateDuration, 500);
 
                         if (slider) clearInterval(slider);
                         slider = setInterval(() => {
-                            if (!isNaN(audio.duration) && audio.duration > 0) {
+                            if (isFinite(audio.duration) && audio.duration > 0) {
+                                updateDuration();
                                 var current_slide = (audio.currentTime / audio.duration) * 100;
                                 $('#playBackSlider').val(current_slide)
-                                $('#currentTime').text(String(Math.floor(audio.currentTime / 60)).padStart(2, '0') + ":" + String(Math.floor(60 * Math.abs((audio.currentTime / 60) - Math.floor(audio.currentTime / 60)))).padStart(2, '0'))
+                                $('#currentTime').text(String(Math.floor(audio.currentTime / 60)).padStart(2, '0') + ":" + String(Math.floor(audio.currentTime % 60)).padStart(2, '0'))
                             }
                         }, 500)
                     } else {
