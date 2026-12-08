@@ -34,7 +34,9 @@ if (!empty($_SESSION['user_id'])) {
             <div class="card bg-secondary bg-opacity-10 border-secondary rounded-0 shadow">
                 <div class="card-header border-secondary d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="fa fa-lock text-info me-2"></i> Admin Login</h5>
-                    <a href="../db_setup.php" class="btn btn-sm btn-outline-secondary rounded-0"><i class="fa fa-database"></i> DB Setup</a>
+                    <?php if (!($conn instanceof mysqli) || !db_table_exists($conn, 'users')): ?>
+                        <a href="../db_setup.php" class="btn btn-sm btn-outline-secondary rounded-0"><i class="fa fa-database"></i> DB Setup</a>
+                    <?php endif; ?>
                 </div>
                 <div class="card-body">
                     <?php if (!($conn instanceof mysqli)): ?>

@@ -35,7 +35,9 @@ if (empty($_SESSION['user_id'])) {
         <div class="col-lg-12">
             <div class="container d-flex justify-content-end align-items-center pt-3 gap-2">
                 <span class="badge bg-secondary rounded-0"><i class="fa fa-user me-1"></i> <?= htmlspecialchars((string)($_SESSION['username'] ?? 'admin'), ENT_QUOTES, 'UTF-8') ?></span>
+                <?php if(!($conn instanceof mysqli) || !db_table_exists($conn, 'music_list')): ?>
                 <a href="./db_setup.php" class="btn btn-outline-info btn-sm rounded-0"><i class="fa fa-database me-1"></i> DB Setup</a>
+                <?php endif; ?>
                 <a href="./logout.php" class="btn btn-outline-danger btn-sm rounded-0"><i class="fa fa-sign-out-alt me-1"></i> Logout</a>
             </div>
             <h1 class="fw-bolder text-center" id="project-title">Simple Music Player App in PHP and jQuery</h1>
