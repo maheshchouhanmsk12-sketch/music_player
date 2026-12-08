@@ -31,7 +31,7 @@
                 <div class="row">
                  <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
                     <div class="card rounded-0 shadow">
-                        <div class="card-header py-1">
+                        <div class="card-header py-1 text-dark">
                             <div class="d-flex w-100">
                                 <h5 class="card-title col-auto flex-grow-1 flex-shrink-1">Music List</h5>
                                 <div class="col-auto">

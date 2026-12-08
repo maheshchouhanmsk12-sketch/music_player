@@ -39,14 +39,14 @@ class DBConnection
      */
     public function __construct()
     {
-        $this->host = $this->env('DB_SERVER', $this->env('DB_HOST', 'localhost'));
+        $this->host = trim($this->env('DB_SERVER', $this->env('DB_HOST', 'localhost')));
         $this->port = (int) $this->env('DB_PORT', '3306');
         if ($this->port <= 0) {
             $this->port = 3306;
         }
-        $this->username = $this->env('DB_USERNAME', 'root');
-        $this->password = $this->env('DB_PASSWORD', '');
-        $this->database = $this->env('DB_NAME', 'mp_db');
+        $this->username = trim($this->env('DB_USERNAME', $this->env('DB_USER', 'root')));
+        $this->password = $this->env('DB_PASSWORD', $this->env('DB_PASS', ''));
+        $this->database = trim($this->env('DB_NAME', $this->env('DB_DATABASE', 'mp_db')));
 
         $sslEnv = $this->env('DB_SSL', '');
         if ($sslEnv !== '') {
