@@ -6,11 +6,9 @@ A web-based Music Player application built with PHP 8.2, MySQLi, jQuery, Bootstr
 
 ## Live URLs & Endpoints
 
-> **Note:** Update the base URL below with your actual Render service URL after deploying on Render.
-
-- **Live App URL:** `https://music-player.onrender.com/index.php` *(replace with your Render URL)*
-- **1-Click Aiven DB Setup:** `https://music-player.onrender.com/db_setup.php`
-- **Health Check API:** `https://music-player.onrender.com/health.php`
+- **Live App URL:** https://music-player-0664.onrender.com/index.php
+- **1-Click Aiven DB Setup:** https://music-player-0664.onrender.com/db_setup.php
+- **Health Check API:** https://music-player-0664.onrender.com/health.php
 
 ---
 
@@ -37,9 +35,9 @@ Set these environment variables in your **Render Dashboard -> Environment** (or 
 | `DB_PORT` | `26284` | Aiven 5-digit custom MySQL port |
 | `DB_USERNAME` | `avnadmin` | Aiven MySQL username |
 | `DB_PASSWORD` | `your-aiven-password` | Aiven MySQL password |
-| `DB_NAME` | `defaultdb` | Target Aiven database name (`defaultdb` or `mp_db`) |
+| `DB_NAME` | `player_db` | Target Aiven database name (`player_db`, `defaultdb`, or `mp_db`) |
 | `DB_SSL` | `true` | Enforces SSL (`mysqli_init()` + `MYSQLI_CLIENT_SSL`) |
-| `BASE_URL` | `https://your-app.onrender.com` | Public HTTPS URL of your Render app |
+| `BASE_URL` | `https://music-player-0664.onrender.com` | Public HTTPS URL of your Render app |
 
 ---
 
