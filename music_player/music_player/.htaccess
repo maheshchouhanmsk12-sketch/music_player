@@ -1,0 +1,30 @@
+DirectoryIndex index.php index.html
+DirectorySlash Off
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Prevent Apache from exposing internal container port (e.g. :10000) in redirects
+    RewriteCond %{THE_REQUEST} \s/+([^\s?]*?)/+\s [NC]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !^/$
+    RewriteRule ^(.+?)/$ /$1/index.php [L]
+
+    # Route root directory cleanly without trailing slash redirect issues
+    RewriteRule ^$ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Protect backup files and SQL dumps from direct HTTP access
+<FilesMatch "\.(original|sql|bak)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
