@@ -99,6 +99,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
         $errors = [];
 
         @$conn->query('SET FOREIGN_KEY_CHECKS=0');
+        @$conn->query('SET SESSION sql_require_primary_key=0');
         if ($dropExisting) {
             if (@$conn->query('DROP TABLE IF EXISTS `music_list`')) {
                 $importLogs[] = 'Dropped existing `music_list` table.';
