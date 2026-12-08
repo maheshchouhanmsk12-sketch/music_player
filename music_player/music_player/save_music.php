@@ -59,7 +59,9 @@ if (!empty($_FILES['audio']['tmp_name'])) {
     $file = $_FILES['audio']['tmp_name'];
     $type = function_exists('mime_content_type') ? (string) @mime_content_type($file) : '';
     $type2 = (string) ($_FILES['audio']['type'] ?? '');
-    if (($type !== '' && strpos($type, "audio/") !== false) || ($type2 !== '' && strpos($type2, "audio/") !== false)) {
+    $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+    $validAudioExt = in_array($ext, ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm'], true);
+    if (($type !== '' && strpos($type, "audio/") !== false) || ($type2 !== '' && strpos($type2, "audio/") !== false) || $validAudioExt) {
         $move = @move_uploaded_file($file, './audio/' . $filename);
         if (!$move) {
             $resp['status'] = 'failed';
@@ -116,7 +118,9 @@ if (!isset($resp['status'])) {
             $file = $_FILES['img']['tmp_name'];
             $type = function_exists('mime_content_type') ? (string) @mime_content_type($file) : '';
             $type2 = (string) ($_FILES['img']['type'] ?? '');
-            if (($type !== '' && strpos($type, "image/") !== false) || ($type2 !== '' && strpos($type2, "image/") !== false)) {
+            $imgExt = strtolower(pathinfo($origImg, PATHINFO_EXTENSION));
+            $validImgExt = in_array($imgExt, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
+            if (($type !== '' && strpos($type, "image/") !== false) || ($type2 !== '' && strpos($type2, "image/") !== false) || $validImgExt) {
                 $move = @move_uploaded_file($file, './images/' . $filename);
                 if ($move) {
                     $safeImg = $conn->real_escape_string($filename);

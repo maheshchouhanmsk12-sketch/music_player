@@ -28,7 +28,7 @@ function displayImg(input, displayTo) {
 }
 
 function displayFileText(input) {
-    if (!!input.files[0].name)
+    if (input.files && input.files[0] && input.files[0].name)
         $(input).siblings('.custom-file-label').html(input.files[0].name);
     else
         $(input).siblings('.custom-file-label').html("Choose File");
@@ -124,6 +124,10 @@ $(function() {
         var _this = $(this)
         var id = $(this).attr('data-id')
         var type = $(this).attr('data-type')
+        if (type == 'play') {
+            $('#play-btn').trigger('click');
+            return;
+        }
         if (type == 'pause') {
             start_loader();
             $.ajax({
@@ -209,79 +213,59 @@ $(function() {
     })
 
 
-    // Playback Slider Moved Function 
-    $('#playBackSlider').on('mousedown', function() {
-        if (audio.src != '') {
-            clearInterval(slider)
-            $(this).on('mousemove', function() {
-                audio.pause()
-                audio.currentTime = (audio.duration * ($(this).val() / 100));
-                $('#currentTime').text(String(Math.floor(audio.currentTime / 60)).padStart(2, '0') + ":" + String(Math.floor(60 * Math.abs((audio.currentTime / 60) - Math.floor(audio.currentTime / 60)))).padStart(2, '0'))
-            })
-        }
-    })
-    $('#playBackSlider').on('mouseup', function() {
-        if (audio.src != '') {
-            $(this).off('mousemove')
+    // Playback Slider Moved/Clicked Function
+    $('#playBackSlider').on('input change', function() {
+        if (audio.src != '' && isFinite(audio.duration) && audio.duration > 0) {
             audio.currentTime = (audio.duration * ($(this).val() / 100));
-            $('#currentTime').text(String(Math.floor(audio.currentTime / 60)).padStart(2, '0') + ":" + String(Math.floor(60 * Math.abs((audio.currentTime / 60) - Math.floor(audio.currentTime / 60)))).padStart(2, '0'))
-            if ($('#play-btn').attr('data-value') == 'pause') {
-                audio.play()
-                slider = setInterval(() => {
-                    var current_slide = (audio.currentTime / audio.duration) * 100;
-                    $('#playBackSlider').val(current_slide)
-                    $('#currentTime').text(String(Math.floor(audio.currentTime / 60)).padStart(2, '0') + ":" + String(Math.floor(60 * Math.abs((audio.currentTime / 60) - Math.floor(audio.currentTime / 60)))).padStart(2, '0'))
-                }, 500)
-            }
+            $('#currentTime').text(String(Math.floor(audio.currentTime / 60)).padStart(2, '0') + ":" + String(Math.floor(audio.currentTime % 60)).padStart(2, '0'))
         }
     })
 
     // volume slider
-    $('#volume').on('mousedown', function(e) {
-        $(this).on('mousemove', function() {
-            var vol = $(this).val() / 100
-            audio.volume = vol
-            if (vol == 0) {
-                $('#vol-icon').html('<i class="fa fa-volume-off"></i>')
-            } else if (vol < .5) {
-                $('#vol-icon').html('<i class="fa fa-volume-down"></i>')
-            } else {
-                $('#vol-icon').html('<i class="fa fa-volume-up"></i>')
-            }
-        })
-    })
-    $('#volume').on('mouseup', function(e) {
-        $(this).off('mousemove')
+    $('#volume').on('input change', function() {
+        var vol = $(this).val() / 100
+        audio.volume = vol
+        if (vol == 0) {
+            $('#vol-icon').html('<i class="fa fa-volume-off"></i>')
+        } else if (vol < .5) {
+            $('#vol-icon').html('<i class="fa fa-volume-down"></i>')
+        } else {
+            $('#vol-icon').html('<i class="fa fa-volume-up"></i>')
+        }
     })
 
     // Next Btn
     $('#next-btn').click(function() {
-            if (currentPlayID > 0) {
-                var currentIndex = $('#music-list .item[data-id="' + currentPlayID + '"]').index();
-                if (!!$('#music-list .item').eq(currentIndex + 1)) {
-                    $('#music-list .item').eq(currentIndex + 1).find('.play').trigger('click')
-                }
+        if (currentPlayID > 0) {
+            var currentIndex = $('#music-list .item[data-id="' + currentPlayID + '"]').index();
+            var $next = $('#music-list .item').eq(currentIndex + 1);
+            if ($next.length > 0) {
+                $next.find('.play').attr('data-type', 'pause').trigger('click');
             }
-        })
-        // Previous Btn
+        }
+    })
+    // Previous Btn
     $('#prev-btn').click(function() {
         if (currentPlayID > 0) {
             var currentIndex = $('#music-list .item[data-id="' + currentPlayID + '"]').index();
-            if ((currentIndex - 1) == -1) {
-                audio.currentTime = 0
+            if ((currentIndex - 1) <= -1) {
+                audio.currentTime = 0;
             } else {
-                if (!!$('#music-list .item').eq(currentIndex - 1)) {
-                    $('#music-list .item').eq(currentIndex - 1).find('.play').trigger('click')
+                var $prev = $('#music-list .item').eq(currentIndex - 1);
+                if ($prev.length > 0) {
+                    $prev.find('.play').attr('data-type', 'pause').trigger('click');
                 }
             }
         }
     })
     audio.onended = function() {
-        console.log('Next Track')
-        $('#next-btn').trigger('click')
-        if (audio.src != '') {
-            $('#play-btn').html('<i class="fa fa-play"></i>')
-            $('#play-btn').attr('data-value', 'play')
+        var currentIndex = $('#music-list .item[data-id="' + currentPlayID + '"]').index();
+        var $next = $('#music-list .item').eq(currentIndex + 1);
+        if ($next.length > 0) {
+            $next.find('.play').attr('data-type', 'pause').trigger('click');
+        } else if (audio.src != '') {
+            $('#play-btn').html('<i class="fa fa-play"></i>');
+            $('#play-btn').attr('data-value', 'play');
             audio.pause();
             audio.currentTime = 0;
         }

@@ -53,8 +53,8 @@ Set these environment variables in your **Render Dashboard -> Environment** (or 
 ### 2. Import Database in 1 Click
 1. Once deployed, open `https://<your-render-url>/db_setup.php`.
 2. Confirm **MySQL Connection: Connected** and **SSL Enabled (`MYSQLI_CLIENT_SSL`)**.
-3. Click **Import mp_db.sql Now (1-Click)** to create `music_list` and insert the sample tracks (`Dance`, `Summer`, `Head Candy`).
-4. Click **Open Music Player** to launch `index.php`.
+3. Click **Import mp_db.sql Now (1-Click)** to create `users` (`admin` / `admin123`) and `music_list` (`Dance`, `Summer`, `Head Candy`).
+4. Click **Go to Login** (`/admin/login.php`) or **Open Music Player** (`/index.php`).
 
 ---
 

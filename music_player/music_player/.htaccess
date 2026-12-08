@@ -5,10 +5,10 @@ DirectorySlash Off
     RewriteEngine On
 
     # Prevent Apache from exposing internal container port (e.g. :10000) in redirects
-    RewriteCond %{THE_REQUEST} \s/+([^\s?]*?)/+\s [NC]
+    # Internally route directories with or without trailing slash (e.g. /admin and /admin/)
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteCond %{REQUEST_URI} !^/$
-    RewriteRule ^(.+?)/$ /$1/index.php [L]
+    RewriteRule ^(.+?)/?$ /$1/index.php [L]
 
     # Route root directory cleanly without trailing slash redirect issues
     RewriteRule ^$ index.php [L]
